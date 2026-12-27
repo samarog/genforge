@@ -1,12 +1,12 @@
 # GenForge
 
-**Advanced Programming in Python · baseline e melhorias na V2**
+**Advanced Programming: complete academic project · V1 + V2 improvements**
 
-The original GenForge uses a genetic algorithm to answer one question. **How should a hero spend 200 attribute points to defeat Gojira as quickly as possible?** Among heroes that win in the same number of turns, the algorithm favors the one that keeps the largest fraction of its starting HP.
+GenForge uses a genetic algorithm to answer one question. **How should a hero spend 200 attribute points to defeat Gojira as quickly as possible?** Among heroes that win in the same number of turns, the algorithm favors the one that keeps the largest fraction of its starting HP.
 
 Each run evaluates 30 heroes across 51 populations, from G00 to G50. That adds up to **1,530 simulated battles** against the same opponent.
 
-> **Nota sobre versões:** as secções seguintes descrevem o algoritmo **original**, que continua a ser executado por defeito. As funcionalidades opcionais e experiências da **V2** estão documentadas na última secção deste README.
+> **Version note:** the following sections describe the **original** algorithm, which remains the default. Optional **V2** features and experiments are documented in the final section of this README.
 
 ## Run the project
 
@@ -163,70 +163,70 @@ See the [report](docs/report.md), [benchmark](docs/benchmark.md) and
 
 ---
 
-# GenForge V2 — Evolução do algoritmo genético
+# GenForge V2 — Evolution of the genetic algorithm
 
-**Versão complementar.** A V2 mantém o simulador de combate e o algoritmo original como referência, mas acrescenta ferramentas de diagnóstico, crossover aritmético opcional, mutação adaptativa opcional e benchmarks comparativos reproduzíveis. 
-Não foram alteradas as classes de combate, as regras de dano, o adversário clássico nem a fórmula de fitness.
+**Complementary version.** V2 retains the combat simulator and original algorithm as a reference, while adding diagnostic tools, optional arithmetic crossover, optional adaptive mutation and reproducible comparative benchmarks.
+The combat classes, damage rules, classic opponent and fitness formula remain unchanged.
 
-## 1. Objetivo e alterações introduzidas
+## 1. Objectives and changes
 
-O algoritmo original pode estabilizar em soluções com fitness inferior a 1,0000, mesmo quando existem soluções melhores. 
-Além disso, genótipos diferentes podem conduzir a resultados de combate equivalentes e receber a mesma pontuação. 
-A V2 foi desenvolvida para **medir melhor esse comportamento** e **experimentar alternativas de pesquisa**, preservando a avaliação original.
+The original algorithm may converge on solutions with fitness below 1.0000, even when better solutions exist.
+Furthermore, different genotypes may produce equivalent combat outcomes and receive the same score.
+V2 was developed to **measure this behavior more effectively** and **experiment with alternative search strategies**, while preserving the original evaluation method.
 
-| Etapa | Alteração | Para que serve |
+| Stage | Change | Purpose |
 | --- | --- | --- |
-| **Fase 1** | Diagnóstico da distribuição de fitness | Mede fitness distintas (com 4 casas decimais), desvio-padrão, frequência da pontuação mais comum e vitórias, sem influenciar a seleção. |
-| **Fase 2** | Crossover aritmético opcional | Combina atributos de dois progenitores, preservando a soma de 200 pontos e os mínimos dos atributos. |
-| **Fase 3** | Benchmark do crossover | Compara o modo original com crossover a 60% e 80%, usando as mesmas sementes e o mesmo orçamento de combates. |
-| **Fase 4** | Mutação adaptativa opcional | Aumenta a amplitude máxima da transferência de pontos quando a melhor fitness estagna. |
-| **Fase 4B** | Benchmark final | Compara quatro estratégias: original, crossover 60%, adaptativa e combinação das duas. |
+| **Phase 1** | Fitness distribution diagnostics | Tracks distinct fitness scores (to four decimal places), standard deviation, frequency of the most common score and victories, without influencing selection. |
+| **Phase 2** | Optional arithmetic crossover | Combines attributes from two parents, preserving the 200-point total and minimum attribute values. |
+| **Phase 3** | Crossover benchmark | Compares the original mode with 60% and 80% crossover, using the same seeds and battle budget. |
+| **Phase 4** | Optional adaptive mutation | Increases the maximum point transfer when the best fitness stagnates. |
+| **Phase 4B** | Final benchmark | Compares four strategies: original, 60% crossover, adaptive mutation and a combination of the two. |
 
-**Compatibilidade:** `python -m genforge` mantém o modo original, com seleção por torneio, duas elites e mutação até 15 pontos. 
-As opções da V2 são ativadas explicitamente. A informação adicional de diagnóstico é apenas observacional.
+**Compatibility:** `python -m genforge` retains the original mode, with tournament selection, two elites and mutation of up to 15 points.
+V2 options must be explicitly enabled. The additional diagnostic information is purely observational.
 
-## 2. Como funcionam as melhorias
+## 2. How the improvements work
 
-### 2.1. Diagnóstico da fitness
+### 2.1. Fitness diagnostics
 
-Dois heróis podem ter genes diferentes e vencer em condições equivalentes, recebendo a mesma fitness. Por exemplo, uma vitória num turno sem perder HP recebe sempre **1,0000**. O diagnóstico permite distinguir a **diversidade genética** (combinações de genes distintas) da **diversidade de fitness** (pontuações distintas). Não altera a fórmula nem os critérios de escolha dos melhores indivíduos.
+Two heroes may have different genes and win under equivalent conditions, receiving the same fitness score. For example, a one-turn victory without losing HP always scores **1.0000**. The diagnostics distinguish **genetic diversity** (distinct gene combinations) from **fitness diversity** (distinct scores). They do not change the formula or the criteria for selecting the best individuals.
 
-No terminal aparecem os campos `Unique fitness (4dp)`, `Fitness SD` e `Most common fitness`. Retirou-se o indicador `Unique` (genótipos distintos) deixa de ser apresentado no terminal, mas mantém-se no JSON para análise.
+The terminal displays `Unique fitness (4dp)`, `Fitness SD` and `Most common fitness`. The `Unique` metric (distinct genotypes) is no longer displayed in the terminal, but remains in the JSON file for analysis.
 
-### 2.2. Crossover aritmético
+### 2.2. Arithmetic crossover
 
-Com `--crossover`, os descendentes não elitistas podem ser construídos a partir de dois progenitores. O crossover usa uma combinação ponderada dos atributos, com ajustamento para garantir genes inteiros, soma **200** e limites mínimos. Depois aplica-se a mutação prevista.
+With `--crossover`, non-elite offspring can be generated from two parents. Crossover uses a weighted combination of attributes, with adjustments to ensure integer genes, a total of **200** points and minimum attribute values. Mutation is then applied as usual.
 
-A opção `--crossover-rate` indica a probabilidade de utilizar crossover em cada descendente; o valor predefinido, quando ativado, é **0.8**. Os benchmarks estudaram separadamente 60% e 80%. O operador pode aumentar a diversidade, mas não garante maior fitness.
+The `--crossover-rate` option specifies the probability of applying crossover to each offspring; its default value, when enabled, is **0.8**. The benchmarks separately examined rates of 60% and 80%. The operator may increase diversity, but does not guarantee higher fitness.
 
-### 2.3. Mutação adaptativa
+### 2.3. Adaptive mutation
 
-A mutação continua a transferir pontos entre **dois atributos**, sem criar nem perder pontos. A diferença é o **limite máximo da transferência**, definido segundo o número de gerações consecutivas sem melhoria da melhor fitness:
+Mutation still transfers points between **two attributes**, without creating or losing points. The difference is the **maximum transfer limit**, which depends on the number of consecutive generations without an improvement in the best fitness:
 
-| Estado da pesquisa | Limite de mutação |
+| Search state | Mutation limit |
 | --- | ---: |
-| Funcionamento normal | 15 pontos |
-| 5 gerações consecutivas sem melhoria | 25 pontos |
-| 10 gerações consecutivas sem melhoria | 45 pontos |
-| Nova melhoria da melhor fitness | Regressa a 15 pontos |
-| Fitness máxima de 1,0000 atingida | Mantém 15 pontos |
+| Normal operation | 15 points |
+| 5 consecutive generations without improvement | 25 points |
+| 10 consecutive generations without improvement | 45 points |
+| New improvement in best fitness | Returns to 15 points |
+| Maximum fitness of 1.0000 reached | Remains at 15 points |
 
-O limite máximo não significa que cada mutação transfira exatamente esse valor. A transferência continua aleatória e limitada pelos pontos disponíveis no atributo doador. Na execução adaptativa são apresentados `Mutation max` e `Stagnation`.
+The maximum limit does not mean that each mutation transfers exactly that number of points. The transfer remains random and is limited by the points available in the donor attribute. When adaptive mutation is enabled, the terminal displays `Mutation max` and `Stagnation`.
 
-**Importante:** os valores 15/25/45 e os limiares 5/10 são escolhas experimentais desta versão; não são regras novas do combate.
+**Important:** the values 15/25/45 and thresholds 5/10 are experimental choices for this version; they are not new combat rules.
 
-## 3. Executar no CMD do Windows
+## 3. Running the project in Windows Command Prompt (CMD)
 
-Todos os comandos seguintes devem ser executados **na pasta raiz do projeto**, onde existe a pasta `genforge/`.
+Run all the following commands **from the project root**, which contains the `genforge/` directory.
 
-### 3.1. Preparação e testes
+### 3.1. Setup and tests
 
 ```cmd
 python -m pip install -e ".[charts]"
 python -m unittest discover -s tests -p "test_*.py" -v
 ```
 
-A última validação da V2 no ambiente Windows registou **109 testes aprovados**, sem erros nem falhas. Para executar apenas os novos grupos de testes:
+The latest V2 validation in the Windows environment recorded **109 passing tests**, with no errors or failures. To run only the new test groups:
 
 ```cmd
 python -m unittest discover -s tests -p "test_fitness_diagnostics.py" -v
@@ -236,74 +236,74 @@ python -m unittest discover -s tests -p "test_adaptive_mutation.py" -v
 python -m unittest discover -s tests -p "test_benchmark_adaptive_mutation.py" -v
 ```
 
-### 3.2. Executar cada configuração evolutiva
+### 3.2. Running each evolutionary configuration
 
-**Algoritmo original** (sem operadores opcionais):
+**Original algorithm** (without optional operators):
 
 ```cmd
 python -m genforge --seed 42
 ```
 
-**Crossover aritmético a 60%:**
+**60% arithmetic crossover:**
 
 ```cmd
 python -m genforge --crossover --crossover-rate 0.6 --seed 42
 ```
 
-**Mutação adaptativa, sem crossover:**
+**Adaptive mutation without crossover:**
 
 ```cmd
 python -m genforge --adaptive-mutation --seed 42
 ```
 
-**Crossover a 60% combinado com mutação adaptativa:**
+**60% crossover combined with adaptive mutation:**
 
 ```cmd
 python -m genforge --crossover --crossover-rate 0.6 --adaptive-mutation --seed 42
 ```
 
-A opção `--seed 42` permite repetir a mesma configuração experimental. Sem `--seed`, a pesquisa usa aleatoriedade não fixada. Em todas estas execuções, o histórico da execução normal é gravado em `runs/genforge_experiment.json` **e substitui o anterior**.
+The `--seed 42` option allows the same experimental configuration to be reproduced. Without `--seed`, the search uses unfixed randomness. In all these runs, the standard execution history is written to `runs/genforge_experiment.json` **and replaces the previous file**.
 
-Para gerar os três gráficos da **última execução normal**:
+To generate the three charts for the **latest standard run**:
 
 ```cmd
 python -m genforge.results_visualizer
 ```
 
-### 3.3. Benchmark do crossover (Fase 3)
+### 3.3. Crossover benchmark (Phase 3)
 
 ```cmd
 python -m genforge.benchmark_crossover --seeds 100 --charts
 ```
 
-Compara original, crossover 60% e crossover 80% usando 100 sementes emparelhadas. Os resultados são gravados em `runs/crossover_benchmark/`, sem modificar o JSON da execução normal.
+Compares the original algorithm, 60% crossover and 80% crossover using 100 paired seeds. Results are saved in `runs/crossover_benchmark/`, without modifying the standard run's JSON file.
 
-### 3.4. Benchmark das quatro estratégias (Fase 4B)
+### 3.4. Four-strategy benchmark (Phase 4B)
 
-Teste rápido, com 5 sementes:
+Quick test with 5 seeds:
 
 ```cmd
 python -m genforge.benchmark_adaptive_mutation --seeds 5
 ```
 
-**Primeira amostra:** sementes 0 a 99:
+**First sample:** seeds 0 to 99:
 
 ```cmd
 python -m genforge.benchmark_adaptive_mutation --seeds 100 --charts --output runs/adaptive_mutation_benchmark_000_099
 ```
 
-**Segunda amostra de controlo:** sementes 100 a 199:
+**Second control sample:** seeds 100 to 199:
 
 ```cmd
 python -m genforge.benchmark_adaptive_mutation --start-seed 100 --seeds 100 --charts --output runs/adaptive_mutation_benchmark_100_199
 ```
 
-Cada amostra compara quatro estratégias. Os resultados são guardados em pastas separadas, com `summary.json`, `per_run.csv`, `evolution.csv` e os gráficos `mean_best_fitness.png`, `perfect_runs.png` e `fitness_diversity.png` (quando se usa `--charts`). Para gerar os gráficos, é necessária a dependência opcional `.[charts]`.
+Each sample compares four strategies. Results are saved in separate directories, containing `summary.json`, `per_run.csv`, `evolution.csv` and the charts `mean_best_fitness.png`, `perfect_runs.png` and `fitness_diversity.png` (when using `--charts`). Chart generation requires the optional `.[charts]` dependency.
 
-### 3.5. Como interpretar o output dos benchmarks no CMD
+### 3.5. Interpreting benchmark output in CMD
 
-O benchmark da Fase 4B apresenta uma linha de resumo para cada uma das quatro estratégias e, em seguida, três comparações emparelhadas com o algoritmo original. 
-Por exemplo, no teste rápido de **5 sementes (0 a 4)**, foi obtido o seguinte output real:
+The Phase 4B benchmark prints one summary line for each of the four strategies, followed by three paired comparisons with the original algorithm.
+For example, the quick test with **5 seeds (0 to 4)** produced the following actual output:
 
 ```text
 original               | Mean best: 0.7827 | Perfect: 1/5 | Mean perfect G (successes): 5
@@ -316,72 +316,72 @@ crossover_60_adaptive vs original | Paired Δ fitness: +0.2173 | Better/equal/wo
 Benchmark files exported to: runs\benchmark_validacao_final
 ```
 
-Este exemplo foi gerado com o comando:
+This example was generated using the following command:
 
 ```cmd
 python -m genforge.benchmark_adaptive_mutation --seeds 5 --charts --output runs/benchmark_validacao_final
 ```
 
-**Significado dos campos apresentados:**
+**Meaning of the output fields:**
 
-- **`original`, `crossover_60`, `adaptive_mutation`, `crossover_60_adaptive`:** identificam, respetivamente, o algoritmo original, o crossover a 60%, a mutação adaptativa isolada e a combinação de crossover com mutação adaptativa.
-- **`Mean best`:** média da melhor fitness obtida na geração final de cada execução da estratégia. Quanto mais próxima de `1.0000`, melhor o resultado médio final.
-- **`Perfect`:** número de execuções que alcançaram fitness `1.0000`, relativamente ao total de sementes testadas. Por exemplo, `5/5` significa cinco execuções perfeitas em cinco sementes.
-- **`Mean perfect G (successes)`:** média da primeira geração em que foi alcançada fitness `1.0000`, **apenas entre as execuções bem-sucedidas**. Por exemplo, `20.6` significa que, nas execuções que tiveram sucesso, a primeira solução perfeita surgiu em média na geração 20,6. Não mede o tempo das execuções que falharam.
-- **`Paired Δ fitness`:** diferença média da melhor fitness final face ao algoritmo original, calculada com as **mesmas sementes**. Um valor positivo favorece a estratégia comparada; `+0.0000` indica diferença média nula à precisão apresentada.
-- **`Better/equal/worse`:** quantidade de sementes em que a estratégia comparada terminou com fitness superior, igual ou inferior à original. Por exemplo, `4/1/0` representa quatro resultados melhores, um igual e nenhum pior.
-- **`Benchmark files exported to`:** diretório onde ficaram guardados os ficheiros e gráficos do benchmark. Não corresponde ao JSON da execução normal (`runs/genforge_experiment.json`).
+- **`original`, `crossover_60`, `adaptive_mutation`, `crossover_60_adaptive`:** identify the original algorithm, 60% crossover, adaptive mutation alone and the combination of crossover and adaptive mutation, respectively.
+- **`Mean best`:** mean best fitness obtained in the final generation of each run for that strategy. The closer it is to `1.0000`, the better the average final result.
+- **`Perfect`:** number of runs that achieved fitness `1.0000`, relative to the total number of seeds tested. For example, `5/5` means five perfect runs across five seeds.
+- **`Mean perfect G (successes)`:** mean first generation in which fitness `1.0000` was achieved, **among successful runs only**. For example, `20.6` means that, in successful runs, the first perfect solution appeared at generation 20.6 on average. It does not measure the duration of unsuccessful runs.
+- **`Paired Δ fitness`:** mean difference in final best fitness compared with the original algorithm, calculated using the **same seeds**. A positive value favors the compared strategy; `+0.0000` indicates no mean difference at the displayed precision.
+- **`Better/equal/worse`:** number of seeds for which the compared strategy ended with higher, equal or lower fitness than the original. For example, `4/1/0` represents four better results, one equal result and no worse results.
+- **`Benchmark files exported to`:** directory containing the benchmark files and charts. It is separate from the standard run's JSON file (`runs/genforge_experiment.json`).
 
-**Como interpretar este exemplo:** com cinco sementes, a mutação adaptativa isolada e a estratégia combinada atingiram fitness máxima em todas as execuções (`5/5`), enquanto o algoritmo original e o crossover isolado atingiram `1/5`. Apesar de ambas as estratégias adaptativas terem `Mean best: 1.0000`, isso não significa que tenham encontrado a solução perfeita na mesma geração. Os valores de `Mean perfect G` mostram precisamente essa diferença entre as execuções bem-sucedidas.
+**Interpreting this example:** with five seeds, adaptive mutation alone and the combined strategy achieved maximum fitness in every run (`5/5`), while the original algorithm and crossover alone achieved it in `1/5` runs. Although both adaptive strategies recorded `Mean best: 1.0000`, this does not mean they found the perfect solution in the same generation. The `Mean perfect G` values show that difference among successful runs.
 
-**Nota metodológica:** cinco sementes são adequadas para uma verificação rápida do funcionamento, mas **não substituem o benchmark principal de 200 sementes** descrito na secção seguinte. 
-As percentagens de sucesso e as médias podem variar com a dimensão da amostra e as sementes escolhidas.
+**Methodological note:** five seeds are suitable for a quick functional check, but **do not replace the main 200-seed benchmark** described in the next section.
+Success rates and averages may vary depending on sample size and the selected seeds.
 
-## 4. Resultados experimentais consolidados
+## 4. Consolidated experimental results
 
-Foram executadas duas amostras independentes, de **100 sementes cada**, contra o **Gojira clássico** `[75, 60, 40, 25]`. Cada estratégia utilizou 51 populações de 30 indivíduos, isto é, **1 530 combates por execução**. O ensaio completo corresponde a **800 execuções e 1 224 000 combates**.
+Two independent samples of **100 seeds each** were tested against the **classic Gojira** `[75, 60, 40, 25]`. Each strategy used 51 populations of 30 individuals, amounting to **1,530 battles per run**. The full experiment comprised **800 runs and 1,224,000 battles**.
 
-| Estratégia | Melhor fitness média¹ | Soluções perfeitas / 200 | Taxa de sucesso |
+| Strategy | Mean best fitness¹ | Perfect runs / 200 | Success rate |
 | --- | ---: | ---: | ---: |
-| Original | ≈ 0,8425 | 84/200 | 42% |
-| Crossover 60% | ≈ 0,8071 | 58/200 | 29% |
-| **Mutação adaptativa** | **≈ 0,9990** | **199/200** | **99,5%** |
-| Crossover 60% + adaptativa | ≈ 0,9978 | 198/200 | 99% |
+| Original | ≈ 0.8425 | 84/200 | 42% |
+| 60% crossover | ≈ 0.8071 | 58/200 | 29% |
+| **Adaptive mutation** | **≈ 0.9990** | **199/200** | **99.5%** |
+| 60% crossover + adaptive mutation | ≈ 0.9978 | 198/200 | 99% |
 
-¹ Médias consolidadas a partir das médias arredondadas apresentadas no terminal, por amostra de 100 sementes.
+¹ Consolidated means calculated from the rounded averages displayed in the terminal for each 100-seed sample.
 
-Na comparação **emparelhada** das 200 sementes, a mutação adaptativa isolada terminou melhor do que o original em **116** sementes, empatou em **84** e não apresentou pior resultado em nenhuma das sementes observadas.
+In the **paired** comparison of the 200 seeds, adaptive mutation alone finished with a better result than the original algorithm for **116** seeds, tied for **84**, and recorded no worse results among the observed seeds.
 
-**Interpretação:** o crossover isolado aumentou a diversidade observada em experiências anteriores, mas não trouxe melhoria consistente da fitness. A mutação adaptativa revelou-se a melhor das quatro configurações estudadas neste cenário, sobretudo em **frequência de soluções com fitness 1,0000**. A média da geração da primeira solução perfeita deve ser interpretada apenas entre as execuções bem-sucedidas: não permite concluir, por si só, que uma estratégia seja globalmente mais rápida.
+**Interpretation:** crossover alone increased the diversity observed in earlier experiments, but did not consistently improve fitness. Adaptive mutation proved to be the best of the four configurations studied in this scenario, particularly in the **frequency of solutions with fitness 1.0000**. The mean generation in which the first perfect solution appears must be interpreted only among successful runs: by itself, it does not establish that one strategy is faster overall.
 
-**Limitações:** os resultados aplicam-se às sementes e ao adversário testados, não constituindo garantia de ótimo em todas as execuções ou noutros perfis. A fitness mantém os mesmos patamares; a melhoria atua sobre a **pesquisa evolutiva**, não sobre a **função de avaliação**.
+**Limitations:** the results apply to the tested seeds and opponent and do not guarantee an optimal solution in every run or against other opponent profiles. The fitness plateaus remain unchanged; the improvement affects the **evolutionary search**, not the **evaluation function**.
 
-## 5. Explicação da função de fitness (documentação V2)
+## 5. Explanation of the fitness function (V2 documentation)
 
-A função `Fitness.calculate_fitness()`, definida em `genforge/fitness.py`, transforma o resultado de **um combate** numa pontuação numérica usada pelo algoritmo genético para comparar os heróis. 
-**Esta fórmula já existia no algoritmo original e não foi alterada na V2**: a atualização ao código consiste exclusivamente numa *docstring* explicativa. 
-As melhorias da versão 2 modificam a forma de procurar soluções, não a forma de as avaliar.
+The `Fitness.calculate_fitness()` function, defined in `genforge/fitness.py`, converts the outcome of **one battle** into a numerical score used by the genetic algorithm to compare heroes.
+**This formula already existed in the original algorithm and was not changed in V2**: the code update consists solely of an explanatory docstring.
+The V2 improvements change how solutions are searched for, not how they are evaluated.
 
-### 5.1. Dados recebidos e validações
+### 5.1. Inputs and validation
 
-A função recebe `hero_won` (se o herói venceu), `turns` (turnos decorridos), `hero_initial_hp` e `hero_remaining_hp` (vida inicial e final do herói), e `monster_initial_hp` e `monster_remaining_hp` (vida inicial e final do monstro). 
-Antes de calcular a pontuação, verifica que o número de turnos é positivo, que a vida inicial de ambos é positiva e que a vida restante de cada um está entre zero e a respetiva vida inicial. Caso alguma destas condições falhe, lança `ValueError`.
+The function accepts `hero_won` (whether the hero won), `turns` (turns played), `hero_initial_hp` and `hero_remaining_hp` (the hero's initial and final HP), and `monster_initial_hp` and `monster_remaining_hp` (the monster's initial and final HP).
+Before calculating the score, it verifies that the number of turns is positive, that both characters' initial HP is positive, and that each character's remaining HP is between zero and their respective initial HP. If any of these conditions fails, it raises `ValueError`.
 
-### 5.2. Quando o herói perde
+### 5.2. When the hero loses
 
-A pontuação depende **apenas da proporção de vida retirada ao monstro**:
+The score depends **solely on the fraction of HP removed from the monster**:
 
 ```text
 M = monster_remaining_hp / monster_initial_hp
 fitness = 0.49 * (1 - M)
 ```
 
-Se o monstro terminar com toda a vida, a fitness é `0.0000`. Se perder metade da vida, a fitness é `0.2450`. Assim, mesmo sem vencer, um herói que causar mais dano é considerado melhor. 
-A pontuação de derrota fica entre `0` e `0.49`, pelo que nunca ultrapassa a pontuação de uma vitória válida.
+If the monster finishes with full HP, the fitness score is `0.0000`. If it loses half its HP, the fitness score is `0.2450`. Thus, even without winning, a hero that deals more damage is considered better.
+The defeat score ranges from `0` to `0.49`, so it never exceeds the score of a valid victory.
 
-### 5.3. Quando o herói vence
+### 5.3. When the hero wins
 
-A pontuação combina a vitória, a rapidez e a vida que o herói conserva:
+The score combines victory, speed and the HP the hero retains:
 
 ```text
 T = turns
@@ -389,43 +389,43 @@ H = hero_remaining_hp / hero_initial_hp
 fitness = 0.5 + (0.5 / T) - (0.5 * (1 - H)) / (T * (T + 1))
 ```
 
-- **`0.5`:** pontuação base atribuída à vitória; separa vitórias de derrotas.
-- **`0.5 / T`:** recompensa a rapidez: quanto menos turnos forem necessários, maior esta parcela.
-- **`0.5 * (1 - H) / (T * (T + 1))`:** penalização pela proporção de vida perdida pelo herói; para o mesmo número de turnos, conservar mais vida aumenta a fitness.
+- **`0.5`:** base score awarded for a victory; separates victories from defeats.
+- **`0.5 / T`:** rewards speed: the fewer turns required, the larger this component.
+- **`0.5 * (1 - H) / (T * (T + 1))`:** penalty for the fraction of HP lost by the hero; for the same number of turns, retaining more HP increases fitness.
 
-Por exemplo, uma vitória em **um turno, sem perder vida**, recebe `1.0000`, o máximo possível. Uma vitória em **dois turnos, sem perder vida**, recebe `0.7500`. Uma vitória em dois turnos em que o herói conserva **metade da vida inicial** recebe aproximadamente `0.7083` (`0.75 - 0.25/6`). Estes exemplos mostram que uma vitória mais rápida é prioritária e que a vida restante distingue vitórias com igual duração.
+For example, a **one-turn victory without losing HP** scores `1.0000`, the maximum possible value. A **two-turn victory without losing HP** scores `0.7500`. A two-turn victory in which the hero retains **half of its initial HP** scores approximately `0.7083` (`0.75 - 0.25/6`). These examples show that faster victories take priority and that remaining HP distinguishes victories of equal duration.
 
-### 5.4. Relação com os patamares observados na V2
+### 5.4. Relationship to the plateaus observed in V2
 
-O combate é determinístico para os mesmos atributos. Por isso, **genótipos diferentes podem produzir resultados de combate com a mesma duração e proporção de vida restante**, obtendo exatamente a mesma fitness. Isto explica por que motivo a diversidade de genes não implica necessariamente diversidade de pontuações e por que podem surgir patamares na evolução.
+Combat is deterministic for the same attributes. Therefore, **different genotypes may produce combat outcomes with the same duration and fraction of remaining HP**, resulting in identical fitness scores. This explains why genetic diversity does not necessarily imply score diversity and why evolutionary plateaus may occur.
 
-Os novos indicadores `Unique fitness (4dp)`, `Fitness SD` e `Most common fitness` ajudam a **observar** estes patamares. A mutação adaptativa procura ultrapassá-los através de alterações maiores aos atributos quando a melhor pontuação estagna. **Nenhum destes mecanismos altera `calculate_fitness()` nem atribui pontos adicionais artificialmente.**
+The new indicators `Unique fitness (4dp)`, `Fitness SD` and `Most common fitness` help **observe** these plateaus. Adaptive mutation seeks to overcome them by making larger attribute changes when the best score stagnates. **None of these mechanisms changes `calculate_fitness()` or artificially awards additional points.**
 
-**Resumo para apresentação ao professor:** a fitness recompensa primeiro a vitória, depois a rapidez e, entre vitórias com o mesmo número de turnos, a conservação da vida. Nas derrotas, recompensa o dano causado. A V2 mantém esta regra de avaliação e melhora apenas os mecanismos de pesquisa e diagnóstico.
+**Summary for academic presentation:** fitness rewards victory first, then speed, and, among victories with the same number of turns, HP retention. In defeats, it rewards damage dealt. V2 retains this evaluation rule and improves only the search and diagnostic mechanisms.
 
-## 6. Organização dos ficheiros na Versão 2
+## 6. Source files in V2
 
-| Ficheiro | Responsabilidade |
+| File | Responsibility |
 | --- | --- |
-| [`genforge/fitness.py`](genforge/fitness.py) | Função original `Fitness.calculate_fitness()`; adicionada uma *docstring* explicativa sobre os critérios de vitória/derrota, fórmulas e validações, sem alterar a lógica nem os resultados do cálculo. |
-| [`genforge/fitness_diagnostics.py`](genforge/fitness_diagnostics.py) | Métricas observacionais da distribuição de fitness. |
-| [`genforge/genetic_algorithm.py`](genforge/genetic_algorithm.py) | Algoritmo base e operadores opcionais de crossover/mutação com limite configurável. |
-| [`genforge/adaptive_mutation.py`](genforge/adaptive_mutation.py) | Controlo dos limites 15/25/45 conforme a estagnação. |
-| [`genforge/__main__.py`](genforge/__main__.py) | Argumentos de linha de comandos e registo dos diagnósticos. |
-| [`genforge/benchmark_crossover.py`](genforge/benchmark_crossover.py) | Comparação reprodutível de original, crossover 60% e 80%. |
-| [`genforge/benchmark_adaptive_mutation.py`](genforge/benchmark_adaptive_mutation.py) | Comparação das quatro estratégias com sementes emparelhadas. |
-| [`tests/test_fitness_diagnostics.py`](tests/test_fitness_diagnostics.py) | Testes das métricas de fitness. |
-| [`tests/test_crossover.py`](tests/test_crossover.py) | Testes do crossover e das restrições dos genótipos. |
-| [`tests/test_benchmark_crossover.py`](tests/test_benchmark_crossover.py) | Testes da metodologia comparativa do crossover. |
-| [`tests/test_adaptive_mutation.py`](tests/test_adaptive_mutation.py) | Testes do controlador e da mutação variável. |
-| [`tests/test_benchmark_adaptive_mutation.py`](tests/test_benchmark_adaptive_mutation.py) | Testes do benchmark final e do orçamento de avaliações. |
+| [`genforge/fitness.py`](genforge/fitness.py) | Original `Fitness.calculate_fitness()` function; an explanatory docstring was added covering victory and defeat criteria, formulas and validation, without changing calculation logic or results. |
+| [`genforge/fitness_diagnostics.py`](genforge/fitness_diagnostics.py) | Observational fitness distribution metrics. |
+| [`genforge/genetic_algorithm.py`](genforge/genetic_algorithm.py) | Baseline algorithm and optional crossover and mutation operators with configurable limits. |
+| [`genforge/adaptive_mutation.py`](genforge/adaptive_mutation.py) | Control of the 15/25/45 mutation limits according to stagnation. |
+| [`genforge/__main__.py`](genforge/__main__.py) | Command-line arguments and diagnostic reporting. |
+| [`genforge/benchmark_crossover.py`](genforge/benchmark_crossover.py) | Reproducible comparison of the original algorithm and 60% and 80% crossover. |
+| [`genforge/benchmark_adaptive_mutation.py`](genforge/benchmark_adaptive_mutation.py) | Comparison of the four strategies using paired seeds. |
+| [`tests/test_fitness_diagnostics.py`](tests/test_fitness_diagnostics.py) | Tests for fitness metrics. |
+| [`tests/test_crossover.py`](tests/test_crossover.py) | Tests for crossover and genotype constraints. |
+| [`tests/test_benchmark_crossover.py`](tests/test_benchmark_crossover.py) | Tests for the crossover comparison methodology. |
+| [`tests/test_adaptive_mutation.py`](tests/test_adaptive_mutation.py) | Tests for the controller and variable mutation. |
+| [`tests/test_benchmark_adaptive_mutation.py`](tests/test_benchmark_adaptive_mutation.py) | Tests for the final benchmark and evaluation budget. |
 
-### Documentação técnica detalhada
+### Detailed technical documentation
 
-- [Diagnóstico da fitness](docs/fitness_diagnostics.md)
-- [Crossover aritmético](docs/crossover.md)
-- [Benchmark do crossover](docs/benchmark_crossover.md)
-- [Mutação adaptativa](docs/adaptive_mutation.md)
-- [Benchmark das quatro estratégias](docs/benchmark_adaptive_mutation.md)
+- [Fitness diagnostics](docs/fitness_diagnostics.md)
+- [Arithmetic crossover](docs/crossover.md)
+- [Crossover benchmark](docs/benchmark_crossover.md)
+- [Adaptive mutation](docs/adaptive_mutation.md)
+- [Four-strategy benchmark](docs/benchmark_adaptive_mutation.md)
 
-**Documentação académica:** a memória explicativa original foi conservada; a memória complementar da V2 descreve os melhoramentos, a metodologia, os resultados e os comandos.
+**Academic documentation:** the original explanatory report has been preserved; the complementary V2 report describes the improvements, methodology, results and commands.
