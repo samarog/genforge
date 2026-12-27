@@ -92,10 +92,9 @@ def main(argv: list[str] | None = None) -> None:
             f"Genes: {best[1]} | "
             f"Fitness: {best[2]:.4f} | "
             f"Average: {average_fitness:.4f} | "
-            f"Unique: {unique_genotypes}/{POPULATION_SIZE} | "
-            f"Fitness values: {fitness_diagnostics['unique_fitness_4dp']}/{POPULATION_SIZE} | "
+            f"Unique fitness (4dp): {fitness_diagnostics['unique_fitness_4dp']}/{POPULATION_SIZE} | "
             f"Fitness SD: {fitness_diagnostics['fitness_std_dev']:.4f} | "
-            f"Fitness mode count: {fitness_diagnostics['most_common_fitness_count']}"
+            f"Most common fitness: {fitness_diagnostics['most_common_fitness_count']} heroes"
             + (
                 f" | Mutation max: {mutation_limit}"
                 f" | Stagnation: {adaptive_controller.stagnant_generations}"
